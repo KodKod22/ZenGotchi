@@ -16,9 +16,50 @@ and grows with every study week.
 ## Architecture
 ![Architecture: scenes, services and init order](docs/architecture.png)
 
-Bootstrap is the first scene. It starts the services in order (Save, then Settings,
-which needs Save) and then loads Home. Screens reach the services only through
-`Services`; details and rules in `AGENTS.md`.
+Bootstrap is the first scene. It starts the services in order and then loads Home:
+1. `Ugs.StartAsync()`: Unity Gaming Services in the `development` environment, then anonymous sign-in
+   (offline is fine: the game goes on with the local save)
+2. `Services.Save = new CloudSaveService()`, then `LoadAsync()`: the cloud save if reachable, else the local file
+3. `Ugs.LoadConfigAsync()`: Remote Config values on top of copies of the ScriptableObjects (the defaults)
+4. `Services.Config`, then `Services.Settings` (needs Save)
+
+Screens reach the services only through `Services`; details and rules in `AGENTS.md`.
+
+## Backend (Milestone 6)
+- **Sign-in:** anonymous at start; the Profile button adds a username + password to the same player,
+  or signs in to an existing account. The Player ID is shown in Settings and in Profile.
+- **Cloud Save:** `CloudSaveService` behind `ISaveService`. Every change is written to
+  `save.json` at once; the whole save goes to Cloud Save under the key `progress` at checkpoints
+  (level complete, purchase, app to background). A failed push stays dirty and is retried.
+- **Remote Config:** `shots_per_level`, `level_seconds`, `apple_price`, `sandwich_price`,
+  `cake_price`. The ScriptableObject value is the default when there is no network.
+- **Conflicts:** the save with more progress (`coinsEarned`) wins. See `DECISIONS.md`.
+- **Proof video** (reinstall → sign in → progress back): VIDEO_LINK_HERE
+
+## Data flow
+One save, from a win in Hoops to a new phone. Red: what happens offline.
+
+```mermaid
+flowchart TD
+  subgraph P1["Phone 1"]
+    A1["1. Win a Hoops level<br/>HoopsGame.End()"] --> A2["2. Coins + reward<br/>Services.Save.SetInt(coins), coinsEarned up"]
+    A2 --> A3["3. Save<br/>CloudSaveService.SetInt: dirty = true"]
+    A3 --> A4["4. Local file<br/>persistentDataPath/save.json<br/>instant, offline OK"]
+    A4 --> A5["5. Push at a checkpoint<br/>PushAsync(): level end, purchase, app to background"]
+  end
+  A5 --> C[("Cloud Save · development<br/>player JU03…<br/>key progress")]
+  subgraph P2["Phone 2, or after Clear data"]
+    B6["6. Sign in<br/>AccountPanel.SignIn → Ugs.SignInAccountAsync"] --> B7["7. Same player<br/>PlayerId JU03…"]
+    B7 --> B8["8. Load<br/>ReplaceWithCloudAsync: LoadAsync(progress)"]
+    B8 --> B9["9. Home shows the coins<br/>Changed → CoinCounter.Show"]
+  end
+  C --> B8
+  A5 -. offline .-> F5["Stays dirty, sent at the next checkpoint<br/>first push after offline runs the conflict rule"]
+  B6 -. offline .-> F6["Error in AccountStatus<br/>back to the anonymous player"]
+  B8 -. offline .-> F8["Empty save until online<br/>first push: cloud wins, more coinsEarned"]
+  classDef fail fill:#fde2e2,stroke:#d33,color:#900;
+  class F5,F6,F8 fail
+```
 
 ## Economy
 Every economy number lives in `Assets/Config/EconomyConfig.asset`, read through

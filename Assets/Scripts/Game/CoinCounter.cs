@@ -7,6 +7,10 @@ public class CoinCounter : MonoBehaviour
 
     void Start() => Show();
 
+    // Signing in to an account replaces the whole save: show the new coins
+    void OnEnable()  { if (Services.Save != null) Services.Save.Changed += Show; }
+    void OnDisable() { if (Services.Save != null) Services.Save.Changed -= Show; }
+
     public void Add(int amount)              // a button: On Click () → CoinCounter.Add, 10
     {
         Services.Save.SetInt("coins", Services.Save.GetInt("coins") + amount);

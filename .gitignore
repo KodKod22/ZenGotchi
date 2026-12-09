@@ -4,6 +4,7 @@
 /[Oo]bj/
 /[Bb]uild/
 /[Bb]uilds/
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
@@ -34,3 +35,6 @@ crashlytics-build.properties
 *.slnx
 .utmp/
 /Assets/_Recovery*
+
+# Files saved by the Claude app
+/Claude outputs/

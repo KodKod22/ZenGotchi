@@ -26,6 +26,7 @@ public class UpgradeButton : MonoBehaviour
         if (IsMax || Services.Save.GetInt("coins") < Cost) return;
         coins.Add(-Cost);                   // the sink: coins out
         Services.Save.SetInt(Key, Level + 1);
+        _ = Services.Save.PushAsync();       // checkpoint: purchase, right away
         Show();
     }
 

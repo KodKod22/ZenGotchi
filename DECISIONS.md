@@ -28,6 +28,14 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-09 — Save conflicts: the save with more progress wins
+
+Options: last write wins / keep the most progress / ask the player / write lock
+Chose: keep the most progress. Progress is measured by a new counter, coinsEarned: every coin the player ever earned (Hoops, study hours). When the phone has changes that are not in the cloud yet, CloudSaveService loads the cloud save and compares coinsEarned: if the cloud has more, the cloud save wins; otherwise (more or equal) this phone wins and is pushed. Checked when the game starts and on the first push after playing offline
+Why: ZenGotchi is a one-player game, so the save where the player played more is the one they want. Coins go down when you buy, and the Hoops level (3) and the food upgrade (8) stop growing, so none of them can be compared; coinsEarned only goes up and never stops. A tie goes to the phone, so a purchase made offline is not lost. The price: the losing save is dropped whole, with no merge
+AI: I first wanted to ask the player in a dialog; Claude estimated about 1.5 hours for it and offered "most progress" as the smaller change; I chose most progress and keep the dialog as a later idea. Claude suggested coinsEarned instead of the upgrade level, and changed the tie from "cloud wins" to "phone wins" so offline purchases survive; Claude wrote the code and the wording of this entry
+Who: Kody
+
 ## 2026-11-28 — Frame rate: 30 fps on purpose
 
 Options: 30 fps / 60 fps / 60 during animations and 30 when idle
