@@ -15,6 +15,9 @@ public class Bootstrap : MonoBehaviour
         await Ugs.StartAsync();              // 1. start UGS + sign in (false = offline, still fine)
         Services.Save = new CloudSaveService();
         await Services.Save.LoadAsync();     // 2. cloud if reachable, else local
+        economy = Instantiate(economy);       // a copy: Remote Config never changes the asset
+        hoops = Instantiate(hoops);
+        await Ugs.LoadConfigAsync(economy, hoops);
         Services.Config = new ScriptableObjectConfigService(economy, hoops);
         Services.Settings = new SettingsService(Services.Save);
         Debug.Log("Bootstrap: services ready");

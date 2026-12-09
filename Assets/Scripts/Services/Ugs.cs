@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
 using Unity.Services.Core.Environments;
+using Unity.Services.RemoteConfig;
 using UnityEngine;
 
 public static class Ugs
@@ -34,4 +35,35 @@ public static class Ugs
 
     public static string PlayerId =>
         Online ? AuthenticationService.Instance.PlayerId : "offline";
+
+    struct UserAttributes { }   // empty for now: next week, who gets which value
+    struct AppAttributes { }
+
+    // After sign-in, before Home. Every value keeps the ScriptableObject value as its default.
+    public static async Task LoadConfigAsync(EconomyConfig economy, HoopsConfig hoops)
+    {
+        if (!Online) return;                            // offline: keep the defaults
+        try
+        {
+            await RemoteConfigService.Instance.FetchConfigsAsync(new UserAttributes(), new AppAttributes());
+        }
+        catch (Exception e) { Debug.LogWarning($"Config offline: {e.Message}"); return; }
+
+        var rc = RemoteConfigService.Instance.appConfig;
+        hoops.shotsPerLevel = rc.GetInt("shots_per_level", hoops.shotsPerLevel);
+        hoops.levelSeconds  = rc.GetFloat("level_seconds", hoops.levelSeconds);
+        SetPrice(economy, "Apple",    rc.GetInt("apple_price",    PriceOf(economy, "Apple")));
+        SetPrice(economy, "Sandwich", rc.GetInt("sandwich_price", PriceOf(economy, "Sandwich")));
+        SetPrice(economy, "Cake",     rc.GetInt("cake_price",     PriceOf(economy, "Cake")));
+        Debug.Log($"Remote Config: shots {hoops.shotsPerLevel}, time {hoops.levelSeconds}");
+    }
+
+    static int PriceOf(EconomyConfig e, string name) =>
+        Array.Find(e.shopItems, i => i.name == name)?.price ?? 0;
+
+    static void SetPrice(EconomyConfig e, string name, int price)
+    {
+        var item = Array.Find(e.shopItems, i => i.name == name);
+        if (item != null) item.price = price;
+    }
 }
