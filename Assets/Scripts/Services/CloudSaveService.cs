@@ -23,6 +23,8 @@ public class CloudSaveService : ISaveService
     readonly Dictionary<string, int> values = new Dictionary<string, int>();
     bool dirty, pushing;
 
+    public event Action Changed;
+
     public int GetInt(string key, int fallback = 0) =>
         values.TryGetValue(key, out var v) ? v : fallback;
 
@@ -66,6 +68,15 @@ public class CloudSaveService : ISaveService
         }
         catch (Exception e) { Debug.LogWarning($"Cloud push failed, retry later: {e.Message}"); }
         finally { pushing = false; }
+    }
+
+    public async Task ReplaceWithCloudAsync()
+    {
+        values.Clear();                   // the local save belonged to the previous player
+        dirty = false;
+        WriteLocal();
+        await LoadAsync();                // not dirty now, so it loads the cloud
+        Changed?.Invoke();                // screens redraw from the new player's save
     }
 
     SaveData ToData(bool withDirty)

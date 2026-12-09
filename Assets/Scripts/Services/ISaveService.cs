@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 
 public interface ISaveService
@@ -6,4 +7,6 @@ public interface ISaveService
     void SetInt(string key, int value);
     Task LoadAsync();   // at startup: cloud if reachable, else local
     Task PushAsync();   // at checkpoints: send to the cloud if dirty
+    Task ReplaceWithCloudAsync(); // after switching player: drop local, take the cloud
+    event Action Changed;         // the whole save was replaced: redraw what you show
 }

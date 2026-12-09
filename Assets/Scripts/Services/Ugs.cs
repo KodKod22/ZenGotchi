@@ -36,6 +36,30 @@ public static class Ugs
     public static string PlayerId =>
         Online ? AuthenticationService.Instance.PlayerId : "offline";
 
+    // "Save my progress": a username + password on the SAME player
+    public static async Task<string> AddAccountAsync(string user, string pass)
+    {
+        try { await AuthenticationService.Instance.AddUsernamePasswordAsync(user, pass); return null; }
+        catch (Exception e) { return e.Message; }
+    }
+
+    // "I have an account": leave the new anonymous player, sign in to the old one
+    public static async Task<string> SignInAccountAsync(string user, string pass)
+    {
+        try
+        {
+            AuthenticationService.Instance.SignOut();
+            await AuthenticationService.Instance.SignInWithUsernamePasswordAsync(user, pass);
+            Online = true;
+            return null;
+        }
+        catch (Exception e)
+        {
+            await StartAsync();           // wrong password: back to the anonymous player
+            return e.Message;
+        }
+    }
+
     struct UserAttributes { }   // empty for now: next week, who gets which value
     struct AppAttributes { }
 

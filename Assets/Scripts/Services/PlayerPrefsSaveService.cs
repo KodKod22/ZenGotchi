@@ -1,4 +1,5 @@
 // PlayerPrefsSaveService.cs: today's "how", saved on the phone
+using System;
 using System.Threading.Tasks;
 using UnityEngine;
 public class PlayerPrefsSaveService : ISaveService
@@ -11,4 +12,6 @@ public class PlayerPrefsSaveService : ISaveService
     }
     public Task LoadAsync() => Task.CompletedTask;   // nothing to load: PlayerPrefs is always ready
     public Task PushAsync() => Task.CompletedTask;   // no cloud here
+    public Task ReplaceWithCloudAsync() => Task.CompletedTask;
+    public event Action Changed { add { } remove { } }   // never fires: one player only
 }

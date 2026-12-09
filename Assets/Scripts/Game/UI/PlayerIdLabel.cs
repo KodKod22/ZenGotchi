@@ -6,5 +6,7 @@ using UnityEngine;
 public class PlayerIdLabel : MonoBehaviour
 {
     // Every time Settings opens: the ID can change after signing in with an account
-    void OnEnable() => GetComponent<TMP_Text>().text = $"Player ID: {Ugs.PlayerId}";
+    void OnEnable() => Refresh();
+
+    public void Refresh() => GetComponent<TMP_Text>().text = $"Player ID: {Ugs.PlayerId}";
 }
