@@ -71,6 +71,7 @@ public class HoopsGame : MonoBehaviour
             int reward = stars * Services.Config.Economy.coinsPerStar;
             Services.Save.SetInt("coins", Services.Save.GetInt("coins") + reward);
             Services.Save.SetInt(LevelKey, Mathf.Min(level + 1, Hoops.levels.Length - 1));
+            _ = Services.Save.PushAsync();   // checkpoint: level complete
         }
 
         Debug.Log($"Hoops: level {level + 1}, hits {hits}, stars {stars}");
