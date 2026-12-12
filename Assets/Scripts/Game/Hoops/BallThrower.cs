@@ -86,20 +86,71 @@ public class BallThrower : MonoBehaviour
             hit = Mathf.Abs(d.x) <= Hoops.bankToleranceX;
         }
 
-        // 3 · fall: through the net, or past it
-        Vector3 from = transform.position;
-        Vector3 to = from + Vector3.down * 2f;
-        for (float t = 0f; t < 1f; t += Time.deltaTime / Hoops.fallSeconds)
+        // 2c · a miss close to the rim: it hits the rim and hops off, in front of it
+        d = transform.position - rim.position;
+        if (!hit && Mathf.Abs(d.x) <= Hoops.rimZoneX && Mathf.Abs(d.y) <= Hoops.hitToleranceY)
         {
-            transform.position = Vector3.Lerp(from, to, t);
-            yield return null;
+            ballSprite.sortingOrder = frontOrder;
+            float side = d.x != 0f ? Mathf.Sign(d.x) : (UnityEngine.Random.value < 0.5f ? -1f : 1f);
+            Vector3 hopFrom = transform.position;
+            Vector3 hopTo = hopFrom + new Vector3(side * Hoops.rimBounceSideways, 0f, 0f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / Hoops.rimBounceSeconds)
+            {
+                Vector3 p = Vector3.Lerp(hopFrom, hopTo, t);
+                p.y += Hoops.rimBounceHeight * 4f * t * (1f - t);
+                transform.position = p;
+                yield return null;
+            }
+            transform.position = hopTo;
         }
+
+        // 3 · fall to the floor (through the net, or past it), then bounce like rubber
+        yield return FallAndBounce();
 
         // 4 · back to the start
         transform.position = start;
         transform.localScale = Vector3.one;
         ballSprite.sortingOrder = frontOrder;
         Landed?.Invoke(hit);
+    }
+
+    // Falls to the floor, speeding up, then bounces a few times, each bounce lower.
+    IEnumerator FallAndBounce()
+    {
+        Vector3 from = transform.position;
+        float floorY = from.y - Hoops.floorDrop;
+
+        for (float t = 0f; t < 1f; t += Time.deltaTime / Hoops.fallSeconds)
+        {
+            transform.position = new Vector3(from.x, from.y - Hoops.floorDrop * t * t, 0f);
+            yield return null;
+        }
+        transform.position = new Vector3(from.x, floorY, 0f);
+
+        float height = Hoops.firstBounceHeight;
+        for (int i = 0; i < Hoops.floorBounces; i++)
+        {
+            yield return Squash();
+            // the higher the bounce, the longer it takes (like real gravity)
+            float seconds = 2f * Hoops.fallSeconds * Mathf.Sqrt(height / Hoops.floorDrop);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / seconds)
+            {
+                transform.position = new Vector3(from.x, floorY + height * 4f * t * (1f - t), 0f);
+                yield return null;
+            }
+            transform.position = new Vector3(from.x, floorY, 0f);
+            height *= Hoops.bounciness;
+        }
+        yield return Squash();
+    }
+
+    // Flattens the ball for a moment when it hits the floor.
+    IEnumerator Squash()
+    {
+        Vector3 normal = transform.localScale;
+        transform.localScale = new Vector3(normal.x * (1f + Hoops.squash), normal.y * (1f - Hoops.squash), normal.z);
+        yield return new WaitForSeconds(Hoops.squashSeconds);
+        transform.localScale = normal;
     }
 
     // Is this point on the backboard?
