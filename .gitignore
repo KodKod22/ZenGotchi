@@ -38,3 +38,6 @@ crashlytics-build.properties
 
 # Files saved by the Claude app
 /Claude outputs/
+
+# Unity AI Assistant (local only, used for the Unity MCP connection)
+/ProjectSettings/Packages/com.unity.ai.assistant/

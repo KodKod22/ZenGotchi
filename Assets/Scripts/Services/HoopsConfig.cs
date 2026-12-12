@@ -39,6 +39,20 @@ public class HoopsConfig : ScriptableObject
     public float fallSeconds = 0.5f;
     public float bankToleranceX = 0.45f;    // off the board: how close to the rim center still drops in
     public float bankSeconds = 0.25f;       // the slide down the board to the rim
+
+    [Header("Rubber ball")]
+    public float rimZoneX = 1.0f;           // a miss this close to the rim center hits the rim and bounces off
+    public float rimBounceHeight = 0.8f;    // how high the ball hops off the rim
+    public float rimBounceSideways = 1.2f;  // how far it hops sideways, away from the rim center
+    public float rimBounceSeconds = 0.35f;
+    public float floorDrop = 2f;            // how far the ball falls to the floor
+    [Range(0f, 1f)]
+    public float bounciness = 0.55f;        // each bounce is this much of the one before
+    public int floorBounces = 3;
+    public float firstBounceHeight = 0.6f;
+    public float squash = 0.25f;            // how much the ball flattens when it hits the floor
+    public float squashSeconds = 0.06f;
+
     // 0 = lost, 1-3 = stars
     public int Stars(int level, int hits)
     {
