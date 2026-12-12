@@ -37,4 +37,14 @@ MonoBehaviour:
   farScale: 0.6
   hitToleranceX: 0.55
   hitToleranceY: 0.8
-  fallSeconds: 0.5
+  bankToleranceX: 0.45
+  boardMaterial: {fileID: 11400000, guid: b0d89feeecb724268805bda46c25a78a, type: 2}
+  rimMaterial: {fileID: 11400000, guid: 4c99eb9712d1b4345aacfe076dc643ec, type: 2}
+  floorMaterial: {fileID: 11400000, guid: b9f58ae540b934f779274acfac39defc, type: 2}
+  rimZoneX: 1
+  boardPop: 0.3
+  floorY: -5.6
+  floorFallSeconds: 0.5
+  floorBounces: 2
+  squash: 0.25
+  squashSeconds: 0.06
