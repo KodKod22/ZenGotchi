@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // HoopsGame.cs: runs one Hoops level: clock, shots, hits, stars, reward, next level.
 public class HoopsGame : MonoBehaviour
@@ -11,6 +10,7 @@ public class HoopsGame : MonoBehaviour
     [SerializeField] TMP_Text shotsLabel;
     [SerializeField] TMP_Text timeLabel;
     [SerializeField] TMP_Text hitsLabel;
+    [SerializeField] LevelResultPanel resultPanel;
 
     const string LevelKey = "hoops_level";      // index of the level to play next
 
@@ -55,8 +55,13 @@ public class HoopsGame : MonoBehaviour
     void OnLanded(bool hit)
     {
         inFlight = false;
-        if (hit) hits++;
-        if (shotsLeft == 0 || elapsed >= Hoops.levelSeconds) End();
+        if (hit)
+        {
+            hits++;
+            Services.Settings.Vibrate();   // a basket: buzz the phone (if vibration is on in Settings)
+        }
+        bool reachedTarget = hits >= Hoops.levels[level].targetHits;
+        if (reachedTarget || shotsLeft == 0 || elapsed >= Hoops.levelSeconds) End();
         else ball.CanThrow = true;
     }
 
@@ -64,18 +69,20 @@ public class HoopsGame : MonoBehaviour
     {
         over = true;
         ball.CanThrow = false;
-        int stars = Hoops.Stars(level, hits);
+        int stars = Hoops.Stars(level, hits, Mathf.Max(0f, Hoops.levelSeconds - elapsed));
+        int reward = 0;
 
         if (stars > 0)                          // won: pay and open the next level
         {
-            int reward = stars * Services.Config.Economy.coinsPerStar;
+            reward = stars * Services.Config.Economy.coinsPerStar;
             Services.Save.SetInt("coins", Services.Save.GetInt("coins") + reward);
             Services.Save.SetInt(LevelKey, Mathf.Min(level + 1, Hoops.levels.Length - 1));
             _ = Services.Save.PushAsync();   // checkpoint: level complete
         }
 
         Debug.Log($"Hoops: level {level + 1}, hits {hits}, stars {stars}");
-        SceneManager.LoadScene("Home");
+        Show();                                 // update the HUD (the last basket) before the window covers it
+        resultPanel.Show(stars > 0, stars, reward);
     }
 
     int shownShots = -1, shownHits = -1, shownSeconds = -1;   // last values on screen

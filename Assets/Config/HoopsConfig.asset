@@ -44,7 +44,7 @@ MonoBehaviour:
   rimZoneX: 1
   boardPop: 0.3
   floorY: -5.6
-  floorFallSeconds: 0.7
-  floorBounces: 4
+  floorFallSeconds: 0.5
+  floorBounces: 2
   squash: 0.25
   squashSeconds: 0.06

@@ -8,8 +8,8 @@ public class HoopsConfig : ScriptableObject
     [Header("Every level")]
     public int shotsPerLevel = 6;
     public float levelSeconds = 60f;
-    public int twoStarHits = 5;
-    public int threeStarHits = 6;
+    [Range(0f, 1f)] public float twoStarTimeLeft = 1f / 3f;    // share of the level time still left at the target: 2 stars (20 of 60 s)
+    [Range(0f, 1f)] public float threeStarTimeLeft = 2f / 3f;  // ... 3 stars (40 of 60 s); a share, so it follows level_seconds
 
     [Header("Hoop movement, same pattern in every level")]
     public float moveVerticalAt = 15f;      // seconds into the level
@@ -45,18 +45,18 @@ public class HoopsConfig : ScriptableObject
     public float rimZoneX = 1.0f;           // a miss this close to the rim center hits the rim and bounces off
     public float boardPop = 0.3f;           // how much of the ball's speed the board throws back up, times its bounciness
     public float floorY = -5.6f;            // world height of the floor the ball lands on (the ball's own row)
-    public float floorFallSeconds = 0.7f;   // time to fall from rim height to the floor, from rest (sets gravity)
-    public int floorBounces = 4;            // at most this many bounces; tiny ones stop early
+    public float floorFallSeconds = 0.5f;   // time to fall from rim height to the floor, from rest (sets gravity)
+    public int floorBounces = 2;            // at most this many bounces; tiny ones stop early
     public float squash = 0.25f;            // how much the ball flattens when it hits the floor
     public float squashSeconds = 0.06f;
 
-    // 0 = lost, 1-3 = stars
-    public int Stars(int level, int hits)
+    // 0 = lost (target not reached), else 1-3 stars by how much time was left when the target was reached
+    public int Stars(int level, int hits, float secondsLeft)
     {
-        if (hits >= threeStarHits) return 3;
-        if (hits >= twoStarHits) return 2;
-        if (hits >= levels[level].targetHits) return 1;
-        return 0;
+        if (hits < levels[level].targetHits) return 0;
+        if (secondsLeft >= threeStarTimeLeft * levelSeconds) return 3;
+        if (secondsLeft >= twoStarTimeLeft * levelSeconds) return 2;
+        return 1;
     }
 }
 
