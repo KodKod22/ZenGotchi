@@ -36,20 +36,17 @@ public class HoopsConfig : ScriptableObject
     public float farScale = 0.6f;           // ball size at the hoop
     public float hitToleranceX = 0.55f;     // how close to the rim center counts as a hit
     public float hitToleranceY = 0.6f;
-    public float fallSeconds = 0.5f;
     public float bankToleranceX = 0.45f;    // off the board: how close to the rim center still drops in
-    public float bankSeconds = 0.25f;       // the slide down the board to the rim
 
     [Header("Rubber ball")]
+    public SurfaceMaterial boardMaterial;   // Assets/Config/Board
+    public SurfaceMaterial rimMaterial;     // Assets/Config/Rim
+    public SurfaceMaterial floorMaterial;   // Assets/Config/Grass
     public float rimZoneX = 1.0f;           // a miss this close to the rim center hits the rim and bounces off
-    public float rimBounceHeight = 0.8f;    // how high the ball hops off the rim
-    public float rimBounceSideways = 1.2f;  // how far it hops sideways, away from the rim center
-    public float rimBounceSeconds = 0.35f;
-    public float floorDrop = 2f;            // how far the ball falls to the floor
-    [Range(0f, 1f)]
-    public float bounciness = 0.55f;        // each bounce is this much of the one before
-    public int floorBounces = 3;
-    public float firstBounceHeight = 0.6f;
+    public float boardPop = 0.3f;           // how much of the ball's speed the board throws back up, times its bounciness
+    public float floorY = -5.6f;            // world height of the floor the ball lands on (the ball's own row)
+    public float floorFallSeconds = 0.7f;   // time to fall from rim height to the floor, from rest (sets gravity)
+    public int floorBounces = 4;            // at most this many bounces; tiny ones stop early
     public float squash = 0.25f;            // how much the ball flattens when it hits the floor
     public float squashSeconds = 0.06f;
 
