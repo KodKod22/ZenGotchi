@@ -69,7 +69,8 @@ public class HoopsGame : MonoBehaviour
     {
         over = true;
         ball.CanThrow = false;
-        int stars = Hoops.Stars(level, hits, Mathf.Max(0f, Hoops.levelSeconds - elapsed));
+        int secondsShown = Mathf.CeilToInt(Mathf.Max(0f, Hoops.levelSeconds - elapsed));   // what the clock shows
+        int stars = Hoops.Stars(level, hits, secondsShown);
         int reward = 0;
 
         if (stars > 0)                          // won: pay and open the next level
