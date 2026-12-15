@@ -36,6 +36,16 @@ Screens reach the services only through `Services`; details and rules in `AGENTS
 - **Conflicts:** the save with more progress (`coinsEarned`) wins. See `DECISIONS.md`.
 - **Proof video** (reinstall → sign in → progress back): VIDEO_LINK_HERE
 
+## Analytics (Milestone 7)
+- **Events:** see `EVENTS.md`. Consent is set right after UGS starts. Screens call
+  `Services.Analytics` (`IAnalyticsService`): `UgsAnalytics` online, `DebugAnalytics` offline.
+- **Event Browser** (development), valid custom events:
+  ![Event Browser](docs/event-browser.png)
+- **Funnel** "First session to first purchase":
+  ![Funnel](docs/funnel.png)
+- **Game Override** "Cake price test": `cake_price` 8 for 50% of players (default 12).
+  `config_assigned` sends `assignment_id` and `cake_price`. Goal and guard metrics in `DECISIONS.md`.
+
 ## Data flow
 One save, from a win in Hoops to a new phone. Red: what happens offline.
 

@@ -22,9 +22,11 @@ The screens never call the SDK: they call `Services.Analytics` (`IAnalyticsServi
 
 Goal: the player earns coins in Hoops and spends them on food, so the pet stays full.
 
-`game_started` (standard event) → `level_started` (`level_index` = 1) → `level_completed` (`level_index` = 1, `result` = `won`) → `item_bought`
+`gameStarted` (standard event) → `level_started` (`level_index` = 1) → `level_completed` (`result` = `won`) → `item_bought`
 
-- game_started → level_started: do players find Play?
+Saved in the dashboard as "First session to first purchase". The dashboard allows only three parameter filters in this funnel, so step 3 filters by `result` only; step 2 already limits it to players who started level 1.
+
+- gameStarted → level_started: do players find Play?
 - level_started → level_completed (won): is level 1 too hard? (`level_quit` and `attempt` tell why)
 - level_completed → item_bought: players have coins but don't buy: price or shop problem?
 
