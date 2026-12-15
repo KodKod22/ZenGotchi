@@ -13,6 +13,7 @@ public class Bootstrap : MonoBehaviour
         Application.targetFrameRate = 30;
         // Start every service here, in order
         await Ugs.StartAsync();              // 1. start UGS + sign in (false = offline, still fine)
+        Services.Analytics = Ugs.Online ? new UgsAnalytics() : new DebugAnalytics();
         Services.Save = new CloudSaveService();
         await Services.Save.LoadAsync();     // 2. cloud if reachable, else local
         economy = Instantiate(economy);       // a copy: Remote Config never changes the asset

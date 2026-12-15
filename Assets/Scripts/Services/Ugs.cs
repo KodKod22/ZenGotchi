@@ -6,6 +6,7 @@ using Unity.Services.Core;
 using Unity.Services.Core.Environments;
 using Unity.Services.RemoteConfig;
 using UnityEngine;
+using UnityEngine.UnityConsent;
 
 public static class Ugs
 {
@@ -18,6 +19,9 @@ public static class Ugs
             var options = new InitializationOptions()
                 .SetEnvironmentName("development");          // must match the Dashboard exactly
             await UnityServices.InitializeAsync(options);
+            // Analytics consent. Granted at start, in development only:
+            // the real consent screen (Settings toggle) comes in the privacy lesson.
+            EndUserConsent.SetConsentState(new ConsentState { AnalyticsIntent = ConsentStatus.Granted });
 
             if (!AuthenticationService.Instance.IsSignedIn) // sign in only once
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
@@ -80,6 +84,9 @@ public static class Ugs
         SetPrice(economy, "Sandwich", rc.GetInt("sandwich_price", PriceOf(economy, "Sandwich")));
         SetPrice(economy, "Cake",     rc.GetInt("cake_price",     PriceOf(economy, "Cake")));
         Debug.Log($"Remote Config: shots {hoops.shotsPerLevel}, time {hoops.levelSeconds}");
+
+        // Which Game Override group this player is in, and the cake price it gave them
+        Services.Analytics?.ConfigAssigned(rc.assignmentId, PriceOf(economy, "Cake"));
     }
 
     static int PriceOf(EconomyConfig e, string name) =>
