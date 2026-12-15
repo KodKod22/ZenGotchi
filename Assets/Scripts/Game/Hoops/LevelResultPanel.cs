@@ -14,9 +14,9 @@ public class LevelResultPanel : MonoBehaviour
     [SerializeField] GameObject nextButton;    // shown when the level was won
     [SerializeField] GameObject retryButton;   // shown when it was lost
 
-    public void Show(bool won, int starCount, int coins)
+    public void Show(int levelNumber, bool won, int starCount, int coins)
     {
-        title.text = won ? "Level complete!" : "Try again";
+        title.text = won ? $"Level {levelNumber} complete!" : $"Level {levelNumber}: try again";
         for (int i = 0; i < stars.Length; i++)
             stars[i].sprite = i < starCount ? starOn : starOff;
         coinsLabel.text = "+" + coins;

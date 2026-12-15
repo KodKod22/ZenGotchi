@@ -28,6 +28,136 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-15 — Game Override on cake_price (12 vs 8)
+
+Options: keep the cake at 12 / lower it to 8 for half of the players
+Chose: Game Override "Cake price test" in development, JEXL true, rollout 50%: half the players get cake_price 8, the rest keep the Remote Config default 12. config_assigned sends assignment_id and cake_price, so purchases can be split by group
+Goal metric: purchases per player (item_bought) go up in the 8 group
+Guard metric: players keep growing their coins without the pet's fullness bar dropping (no fullness event yet, it comes with the fullness logic)
+Why: maybe the cake is too expensive, so players don't buy it
+AI: built the funnel and the override in the dashboard; turned off Unity's built-in A/B option because its goal metrics can't use our item_bought event
+Who: Kody
+
+## 2026-12-15 — A level map between Home and Hoops
+
+Options: always continue the highest level / a map where the player picks a level / start every visit at level 1
+Chose: a Map scene with the three levels on a winding path, bottom to top. Each open level shows its best stars, the next one is bigger with the pet egg beside it, locked levels are grey with a lock. Play on Home goes to the Map, and Next in the level-end window goes back to the Map. Levels already passed can be replayed to improve stars; the best stars are saved per level
+Why: testing jumped straight to level 3 with no way to see or pick levels; the map shows progress, like other casual games
+AI: drew mockups of the map first, built the scene after approval, and drew the lock icon (credited in CREDITS.md) since the Kenney packs have none
+Who: Kody
+
+## 2026-12-15 — Coins only for new stars
+
+Options: pay coins on every win / pay only for stars above the level's best
+Chose: only new stars pay (best 2 stars, then 3 stars: one star of coins)
+Why: with replays, level 1 could be farmed for endless coins
+AI: suggested it with the replay option — accepted
+Who: Kody
+
+## 2026-12-15 — Pause window in Hoops
+
+Options: Resume only / Resume, Retry, Map / also Home
+Chose: Resume, Retry and Map. Pause freezes the clock, the ball and the hoop (time scale 0). Leaving through Retry or Map counts as level_quit; pausing sends level_paused
+Why: the Pause button had no logic; Map fits the new flow better than Home
+AI: built it from an approved mockup
+Who: Kody
+
+## 2026-12-15 — Coins in the Hoops HUD, all in one row
+
+Options: a second row under the cards / one row with the shots, time and hits cards
+Chose: one row: the four cards share the space left of the Home and Pause buttons (a layout group, text that shrinks to fit)
+Why: one row keeps the screen clean; a fixed size would overlap the Home button on taller phones like the Galaxy A72 (1080x2400)
+AI: found the overlap on 1080x2400 and suggested the shared-width row; checked it on 1080x1920 and 1080x2400
+Who: Kody
+
+## 2026-12-15 — Funnel and the Game Override key
+
+Options (funnel goal): finishing all three levels / earning coins and buying food
+Chose: the player's goal is to earn coins so the pet stays full, so the funnel is game_started → level_started (level 1) → level_completed (level 1, won) → item_bought. The Game Override will change cake_price, and config_assigned sends the cake price each player got
+Why: buying food is the core loop; cake_price connects the test to item_bought ("is the cake priced fairly?")
+AI: suggested ending the funnel at the purchase and using cake_price — accepted. Noted that the fullness bar on Home has no logic yet
+Who: Kody
+
+## 2026-12-15 — Analytics events: what to measure and how
+
+Options: one event per thing we want to count / a few events with parameters
+Chose: a few events with parameters. 5 events that the game can send today:
+- level_started (level_index:int, attempt:int): how many players try each level?
+- level_completed (level_index:int, result:string won/lost, stars:int, hits:int, seconds_left:int, attempt:int): which level is too hard? how many reach 3 stars?
+- level_quit (level_index:int, hits:int, seconds_left:int, attempt:int), sent from the HUD Home button (and Retry / Map in the pause window): where do players give up?
+- level_paused (level_index:int, seconds_left:int, attempt:int), added once Pause was built: when do players stop mid-level?
+- item_bought (item_id:string cake/apple/sandwich, price:int, coins_left:int): is the cake priced fairly?
+- config_assigned (assignment_id:string + the overridden value): which test group is the player in?
+Why: the attempt count and the 3-star question are parameters of level_completed, not separate events (one event, many values). Power-ups have no logic yet, so their event could never be sent; it waits until boosters are built.
+AI: suggested folding attempts and stars into level_completed, using the HUD Home button for level_quit, and one item_bought for every shop item — accepted
+Who: Kody
+
+## 2026-12-15 — Study-time events planned, not sent yet
+
+Options: build the study-time system now for more events / plan its events now, send them later
+Chose: plan them in EVENTS.md now, build the system after the analytics work:
+- study_schedule_set (study_days:int, hours_per_week:int): do players finish the setup?
+- study_session_ended (minutes:int, coins:int, result:string completed/broken): do sessions get broken?
+Why: the study-time system (setup screen, close time, coins on return, network time) is several hours of work; IAnalyticsService gets the methods now, so later it is only a call
+AI: pointed out the study system is not in the code yet, so these events can't be sent — accepted
+Who: Kody
+
+## 2026-12-15 — Order of work: analytics first
+
+Options: build boosters, Pause and the study-time system first / finish the analytics, then build what is missing
+Chose: finish the analytics milestone first, then build boosters, Pause and the study-time system
+Why: most of the milestone's points are analytics and the Game Override, due Dec 17
+AI: listed the booster decisions still open (cost, seconds, effect on stars, the pitch promise that nothing in the shop affects difficulty) and suggested this order — accepted
+Who: Kody
+
+## 2026-12-12 — Faster ball return instead of stopping the clock
+
+Options: stop the clock while the ball is in the air / make the ball come back faster / lower star thresholds per level
+Chose: faster ball return: 2 floor bounces (was 4) and a 0.5 s fall (was 0.7); about 2.3 s per throw
+Why: a throw took about 3.3 s, so 3 stars was almost impossible in level 3. Stopping the clock was tried first and made the levels too easy
+AI: measured the throw time and offered the three options; recommended stopping the clock — tried it, rejected after playing
+Who: Kody
+
+## 2026-12-12 — Stars by time left when the target is reached
+
+Options: stars by hits (1 at the target, 2 at 5, 3 at 6 of 6), no early end / stars by time left, the level ends at the target
+Chose: time left. 1 star at the target, 2 with a third of the level time left, 3 with two thirds (20 and 40 of 60 s). Counted in the whole seconds the clock shows
+Why: the level now ends at its target, so hit-based stars could never reach 3. Shares of the level time follow level_seconds from Remote Config. Comparing the clock's number fixed a level that showed 40 s but gave 2 stars
+AI: suggested time-based stars, the shares and the rounding fix — accepted
+Who: Kody
+
+## 2026-12-12 — End-of-level window, early end and vibration
+
+Options: jump straight to Home at the end / a result window
+Chose: a level ends when hits reach its target (3/4/5), or when shots or time run out; a window opens with win or lose, stars and coins earned; Home plus Next (won) or Retry (lost). The phone vibrates on a basket, through Settings so the Vibration switch still works
+Why: the player sees the result and the reward, and can retry right away
+AI: built the window in the scene in the same style as the Settings panel — accepted
+Who: Kody
+
+## 2026-12-12 — A basket only counts coming down through the rim
+
+Options: any landing near the rim counts / only a ball that comes down through the rim
+Chose: only through the rim from above: crossing the rim height on the way down, or falling from rim height or higher (also off the board). A weak throw that never reaches the rim never counts; near the rim it bounces off its front
+Why: some baskets that went in were not counted, and weak throws that stayed below the rim were
+AI: found both cases in the hit check and suggested the crossing rule — accepted
+Who: Kody
+
+## 2026-12-12 — A rubber ball without Unity physics
+
+Options: Rigidbody2D + PhysicsMaterial2D / keep the scripted throw (fake depth) and animate the bounces
+Chose: scripted throw with our own SurfaceMaterial (bounciness, friction) for the board, the rim and the grass; the ball falls back to its own row on the grass, growing to full size, and keeps its speed between parts of the throw
+Why: the ball has no Rigidbody, so a physics material does nothing; 2D physics has no depth, so the ball would hit the rim like a wall; the scripted throw already worked
+AI: explained why a PhysicsMaterial2D would not work and suggested SurfaceMaterial assets — accepted
+Who: Kody
+
+## 2026-12-12 — Unity AI Assistant packages stay local
+
+Options: commit them / remove them / keep them on this computer only
+Chose: keep them locally, out of git; their settings folder is in .gitignore, and commits leave out their lines in manifest.json, packages-lock.json and ProjectSettings
+Why: added by mistake and not part of the game, but they run the Unity MCP connection used for development
+AI: pointed out that removing them would also remove the MCP connection — accepted
+Who: Kody
+
 ## 2026-12-09 — Save conflicts: the save with more progress wins
 
 Options: last write wins / keep the most progress / ask the player / write lock

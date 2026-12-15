@@ -51,11 +51,11 @@ public class HoopsConfig : ScriptableObject
     public float squashSeconds = 0.06f;
 
     // 0 = lost (target not reached), else 1-3 stars by how much time was left when the target was reached
-    public int Stars(int level, int hits, float secondsLeft)
+    public int Stars(int level, int hits, int secondsLeft)
     {
         if (hits < levels[level].targetHits) return 0;
-        if (secondsLeft >= threeStarTimeLeft * levelSeconds) return 3;
-        if (secondsLeft >= twoStarTimeLeft * levelSeconds) return 2;
+        if (secondsLeft >= Mathf.RoundToInt(threeStarTimeLeft * levelSeconds)) return 3;   // whole seconds, like the clock
+        if (secondsLeft >= Mathf.RoundToInt(twoStarTimeLeft * levelSeconds)) return 2;
         return 1;
     }
 }

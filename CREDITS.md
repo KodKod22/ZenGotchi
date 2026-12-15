@@ -14,6 +14,6 @@ The license file of each pack is kept in its folder under `Assets/Art/Kenney`.
 ## Made for this project, with AI
 Drawn by Claude (Anthropic) in the Kenney style, in `Assets/Art/Sprites`: the pet egg,
 basketball, backboard, rim with net, flowers, apple and heart icons, booster icons,
-study-times icon, coin and the rounded UI sprites.
+study-times icon, coin, the lock for locked levels on the map, and the rounded UI sprites.
 
 The app icon (`Assets/Art/Icon`) was made by Claude from the pet egg sprite.

@@ -8,6 +8,8 @@ public class ScreenFlow : MonoBehaviour
     {
         SceneManager.LoadScene("Hoops");
     }
+    public void Map() => SceneManager.LoadScene("Map");
+
     public void Back()
     {
         SceneManager.LoadScene("Home");
