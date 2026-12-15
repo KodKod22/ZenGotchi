@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // HoopsGame.cs: runs one Hoops level: clock, shots, hits, stars, reward, next level.
 public class HoopsGame : MonoBehaviour
@@ -11,17 +12,20 @@ public class HoopsGame : MonoBehaviour
     [SerializeField] TMP_Text timeLabel;
     [SerializeField] TMP_Text hitsLabel;
     [SerializeField] LevelResultPanel resultPanel;
-
-    const string LevelKey = "hoops_level";      // index of the level to play next
+    [SerializeField] GameObject pausePanel;
+    [SerializeField] TMP_Text pauseLevelLabel;          // "Level 2" on the pause window
 
     HoopsConfig Hoops => Services.Config.Hoops;
     int level, shotsLeft, hits;
     float elapsed;
-    bool inFlight, over;
+    bool inFlight, over, paused;
+    int attempt;                                      // which try of this level (saved per level)
+    string AttemptKey => "hoops_attempts_" + level;   // hoops_attempts_0, _1, _2
 
     void Start()
     {
-        level = Mathf.Clamp(Services.Save.GetInt(LevelKey), 0, Hoops.levels.Length - 1);
+        level = HoopsProgress.Selected >= 0 ? HoopsProgress.Selected : HoopsProgress.Unlocked;
+        level = Mathf.Clamp(level, 0, Hoops.levels.Length - 1);
         shotsLeft = Hoops.shotsPerLevel;
         hoop.Begin(Hoops.levels[level].hoopSpeed);
 
@@ -29,6 +33,10 @@ public class HoopsGame : MonoBehaviour
         ball.Landed += OnLanded;
         ball.CanThrow = true;
         Show();
+
+        attempt = Services.Save.GetInt(AttemptKey) + 1;
+        Services.Save.SetInt(AttemptKey, attempt);
+        Services.Analytics.LevelStarted(level + 1, attempt);
     }
 
     void OnDestroy()
@@ -71,20 +79,59 @@ public class HoopsGame : MonoBehaviour
         ball.CanThrow = false;
         int secondsShown = Mathf.CeilToInt(Mathf.Max(0f, Hoops.levelSeconds - elapsed));   // what the clock shows
         int stars = Hoops.Stars(level, hits, secondsShown);
-        int reward = 0;
-
-        if (stars > 0)                          // won: pay and open the next level
-        {
-            reward = stars * Services.Config.Economy.coinsPerStar;
-            Services.Save.SetInt("coins", Services.Save.GetInt("coins") + reward);
-            Services.Save.SetInt(LevelKey, Mathf.Min(level + 1, Hoops.levels.Length - 1));
-            _ = Services.Save.PushAsync();   // checkpoint: level complete
-        }
+        Services.Analytics.LevelCompleted(level + 1, stars > 0, stars, hits, secondsShown, attempt);
+        int newStars = HoopsProgress.Record(level, stars, Hoops.levels.Length);
+        int reward = newStars * Services.Config.Economy.coinsPerStar;   // coins only for stars you didn't have yet
+        if (reward > 0) Services.Save.SetInt("coins", Services.Save.GetInt("coins") + reward);
+        _ = Services.Save.PushAsync();                                   // checkpoint: level complete
 
         Debug.Log($"Hoops: level {level + 1}, hits {hits}, stars {stars}");
         Show();                                 // update the HUD (the last basket) before the window covers it
-        resultPanel.Show(stars > 0, stars, reward);
+        resultPanel.Show(level + 1, stars > 0, stars, reward);   // level is 0-based, players count from 1
     }
+
+    // The HUD Home button: leave the level before it ends.
+    public void Quit() => LeaveTo("Home");
+
+    // The HUD Pause button
+    public void Pause()
+    {
+        if (over || paused) return;
+        paused = true;
+        Time.timeScale = 0f;                     // freezes the clock, the ball and the hoop
+        ball.enabled = false;                    // no swipes behind the window
+        pauseLevelLabel.text = $"Level {level + 1}";
+        pausePanel.SetActive(true);
+        Services.Analytics.LevelPaused(level + 1, SecondsLeft(), attempt);
+    }
+
+    public void Resume()
+    {
+        paused = false;
+        Time.timeScale = 1f;
+        ball.enabled = true;
+        pausePanel.SetActive(false);
+    }
+
+    public void RetryFromPause() => LeaveTo("Hoops");   // same level again (HoopsProgress.Selected stays)
+    public void MapFromPause()   => LeaveTo("Map");
+
+    // Leaving before the end counts as a quit (level_quit)
+    void LeaveTo(string scene)
+    {
+        Time.timeScale = 1f;
+        if (!over)
+        {
+            over = true;
+            ball.CanThrow = false;
+            Services.Analytics.LevelQuit(level + 1, hits, SecondsLeft(), attempt);
+        }
+        SceneManager.LoadScene(scene);
+    }
+
+    int SecondsLeft() => Mathf.CeilToInt(Mathf.Max(0f, Hoops.levelSeconds - elapsed));
+
+    void OnDisable() => Time.timeScale = 1f;   // never leave the game frozen
 
     int shownShots = -1, shownHits = -1, shownSeconds = -1;   // last values on screen
 
