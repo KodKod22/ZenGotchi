@@ -39,7 +39,9 @@ Screens reach the services only through `Services`; details and rules in `AGENTS
 ## Analytics (Milestone 7)
 - **Events:** see `EVENTS.md`. Consent is set right after UGS starts. Screens call
   `Services.Analytics` (`IAnalyticsService`): `UgsAnalytics` online, `DebugAnalytics` offline.
-- **Event Browser** (development), valid custom events:
+- **Event Manager** (development): all six custom events, each with valid events sent from the game:
+  ![Event Manager](docs/event-manager.png)
+- **Event Browser** (development), the latest valid events:
   ![Event Browser](docs/event-browser.png)
 - **Funnel** "First session to first purchase":
   ![Funnel](docs/funnel.png)
