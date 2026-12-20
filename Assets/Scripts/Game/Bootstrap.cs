@@ -21,7 +21,13 @@ public class Bootstrap : MonoBehaviour
         await Ugs.LoadConfigAsync(economy, hoops);
         Services.Config = new ScriptableObjectConfigService(economy, hoops);
         Services.Settings = new SettingsService(Services.Save);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Services.Haptics = new AndroidHaptics();
+#else
+        Services.Haptics = new LogHaptics(); // the Editor has no Android Java
+#endif
         gameObject.AddComponent<AppLifecycle>(); // saves when Android interrupts the game
+        gameObject.AddComponent<ButtonHaptics>(); // a tick on every button
         Debug.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");      // 3. only now: the first screen
     }

@@ -29,6 +29,7 @@ public class ShopItemButton : MonoBehaviour
     {
         if (item.comingSoon || Services.Save.GetInt("coins") < item.price) return;
         coins.Add(-item.price);
+        Services.Haptics.Play(Haptic.Buy);
         Services.Analytics.ItemBought(item.name.ToLower(), item.price, Services.Save.GetInt("coins"));
         Services.Save.SetInt(Key, Services.Save.GetInt(Key) + 1);
         _ = Services.Save.PushAsync();       // checkpoint: purchase, right away

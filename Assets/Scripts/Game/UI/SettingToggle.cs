@@ -40,7 +40,7 @@ public class SettingToggle : MonoBehaviour
             case Setting.Sfx: s.SfxOn = value; break;
             default:
                 s.VibrationOn = value;
-                s.Vibrate();                     // a short buzz confirms it was turned on
+                Services.Haptics.Play(Haptic.Hit); // felt only when it was turned on
                 break;
         }
     }

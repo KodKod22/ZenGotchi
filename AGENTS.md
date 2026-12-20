@@ -30,6 +30,7 @@ In the Editor, `Assets/Editor/PlayFromBootstrap.cs` makes every Play start from 
 | --- | --- | --- | --- |
 | Save | `ISaveService` | `PlayerPrefsSaveService` | key → int, saved immediately |
 | Settings | `ISettingsService` | `SettingsService` | sound, music, effects, vibration (through Save) |
+| Haptics | `IHapticsService` | `AndroidHaptics` (phone), `LogHaptics` (Editor) | nothing, reads `VibrationOn` |
 
 **Init order** (in `Bootstrap.Awake`): Save → Settings (Settings needs Save) → load Home.
 

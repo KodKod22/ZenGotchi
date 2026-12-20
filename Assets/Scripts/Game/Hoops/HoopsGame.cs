@@ -66,7 +66,7 @@ public class HoopsGame : MonoBehaviour
         if (hit)
         {
             hits++;
-            Services.Settings.Vibrate();   // a basket: buzz the phone (if vibration is on in Settings)
+            Services.Haptics.Play(Haptic.Hit);   // a basket. A miss plays nothing: it already feels bad
         }
         bool reachedTarget = hits >= Hoops.levels[level].targetHits;
         if (reachedTarget || shotsLeft == 0 || elapsed >= Hoops.levelSeconds) End();
@@ -80,6 +80,7 @@ public class HoopsGame : MonoBehaviour
         int secondsShown = Mathf.CeilToInt(Mathf.Max(0f, Hoops.levelSeconds - elapsed));   // what the clock shows
         int stars = Hoops.Stars(level, hits, secondsShown);
         Services.Analytics.LevelCompleted(level + 1, stars > 0, stars, hits, secondsShown, attempt);
+        if (stars > 0) Services.Haptics.Play(Haptic.Win);
         int newStars = HoopsProgress.Record(level, stars, Hoops.levels.Length);
         int reward = newStars * Services.Config.Economy.coinsPerStar;   // coins only for stars you didn't have yet
         if (reward > 0) Services.Save.SetInt("coins", Services.Save.GetInt("coins") + reward);

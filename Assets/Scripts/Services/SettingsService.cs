@@ -40,14 +40,6 @@ public class SettingsService : ISettingsService
         set => SetBool(VibrationKey, value);
     }
 
-    public void Vibrate()
-    {
-        if (!VibrationOn) return;
-#if UNITY_ANDROID || UNITY_IOS
-        Handheld.Vibrate();
-#endif
-    }
-
     bool GetBool(string key) => save.GetInt(key, 1) == 1;    // every setting defaults to on
     void SetBool(string key, bool value) => save.SetInt(key, value ? 1 : 0);
 
