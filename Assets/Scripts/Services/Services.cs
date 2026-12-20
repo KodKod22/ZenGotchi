@@ -5,4 +5,8 @@ public static class Services
     public static ISettingsService Settings { get; set; }
     public static IConfigService Config { get; set; }
     public static IAnalyticsService Analytics { get; set; }
+    public static IHapticsService Haptics { get; set; }
+    public static IStudySchedule Study { get; set; }
+    public static IStudySessions Sessions { get; set; }
+    public static INotificationService Notifications { get; set; }
 }

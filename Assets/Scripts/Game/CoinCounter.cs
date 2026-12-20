@@ -17,5 +17,5 @@ public class CoinCounter : MonoBehaviour
         Show();
     }
 
-    void Show() => label.text = Services.Save.GetInt("coins").ToString();
+    public void Show() => label.text = Services.Save.GetInt("coins").ToString();
 }

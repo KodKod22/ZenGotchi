@@ -21,13 +21,18 @@ public class Bootstrap : MonoBehaviour
         await Ugs.LoadConfigAsync(economy, hoops);
         Services.Config = new ScriptableObjectConfigService(economy, hoops);
         Services.Settings = new SettingsService(Services.Save);
+        Services.Study = new StudySchedule(Services.Save);
+        Services.Sessions = new StudySessions(Services.Save, Services.Study, Services.Config);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Services.Haptics = new AndroidHaptics();
+        Services.Notifications = new AndroidNotifications();
+#else
+        Services.Haptics = new LogHaptics(); // the Editor has no Android Java
+        Services.Notifications = new LogNotifications();
+#endif
+        gameObject.AddComponent<AppLifecycle>(); // saves when Android interrupts the game
+        gameObject.AddComponent<ButtonHaptics>(); // a tick on every button
         Debug.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");      // 3. only now: the first screen
-    }
-
-    // Checkpoint: app goes to background (Android rarely calls Quit)
-    void OnApplicationPause(bool paused)
-    {
-        if (paused && Services.Save != null) _ = Services.Save.PushAsync();
     }
 }

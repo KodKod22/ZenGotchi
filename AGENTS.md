@@ -30,6 +30,10 @@ In the Editor, `Assets/Editor/PlayFromBootstrap.cs` makes every Play start from 
 | --- | --- | --- | --- |
 | Save | `ISaveService` | `PlayerPrefsSaveService` | key → int, saved immediately |
 | Settings | `ISettingsService` | `SettingsService` | sound, music, effects, vibration (through Save) |
+| Haptics | `IHapticsService` | `AndroidHaptics` (phone), `LogHaptics` (Editor) | nothing, reads `VibrationOn` |
+| Study | `IStudySchedule` | `StudySchedule` | weekly study times, up to three a day, one int each (through Save) |
+| Sessions | `IStudySessions` | `StudySessions` | when the app was left, coins on return (through Save) |
+| Notifications | `INotificationService` | `AndroidNotifications` (phone), `LogNotifications` (Editor) | nothing, reads `RemindersOn` |
 
 **Init order** (in `Bootstrap.Awake`): Save → Settings (Settings needs Save) → load Home.
 

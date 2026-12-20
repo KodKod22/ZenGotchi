@@ -28,6 +28,17 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-20 — When to ask for notifications, and the reminder rule
+
+Options (asking): on first launch / after a level win / only in Settings
+Options (reminder): the next level is waiting / the pet is hungry / the study time is over
+Chose: ask after a win, only when study times are set, with our own question before Android's dialog. Not now waits 3 days
+Reminder rule: one reminder, at the end of the next study session, only between 09:00 and 22:00. Set on pause, cancelled on return, with a toggle in Settings
+Why (asking): a permission dialog on the first launch can make a new player leave the game. After a win they already know it and are in a good mood
+Why (reminder): the goal is that the player concentrates on studying, so nothing should call them back to the game before the study time is over
+AI: offered the three reminder texts and recommended the level one; I chose the study one, which needed the study system first. It also suggested asking only after a win and waiting 3 days — accepted
+Who: Kody
+
 ## 2026-12-15 — Game Override on cake_price (12 vs 8)
 
 Options: keep the cake at 12 / lower it to 8 for half of the players

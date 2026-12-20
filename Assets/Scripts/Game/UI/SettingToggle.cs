@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public enum Setting { Sound, Music, Sfx, Vibration }
+public enum Setting { Sound, Music, Sfx, Vibration, Reminders }
 
 public class SettingToggle : MonoBehaviour
 {
@@ -26,6 +26,7 @@ public class SettingToggle : MonoBehaviour
             case Setting.Sound: return s.SoundOn;
             case Setting.Music: return s.MusicOn;
             case Setting.Sfx: return s.SfxOn;
+            case Setting.Reminders: return s.RemindersOn;
             default: return s.VibrationOn;
         }
     }
@@ -38,11 +39,18 @@ public class SettingToggle : MonoBehaviour
             case Setting.Sound: s.SoundOn = value; break;
             case Setting.Music: s.MusicOn = value; break;
             case Setting.Sfx: s.SfxOn = value; break;
+            case Setting.Reminders: SetReminders(value); break;
             default:
                 s.VibrationOn = value;
-                s.Vibrate();                     // a short buzz confirms it was turned on
+                Services.Haptics.Play(Haptic.Hit); // felt only when it was turned on
                 break;
         }
+    }
+
+    async void SetReminders(bool value)          // turning it on asks for the permission
+    {
+        Services.Settings.RemindersOn = value && await Services.Notifications.AskAsync();
+        Show();
     }
 
     void Show()

@@ -30,6 +30,8 @@ public class BallThrower : MonoBehaviour
         frontOrder = ballSprite.sortingOrder;
     }
 
+    void OnDisable() => swipeStart = null;      // paused in the middle of a swipe: forget it
+
     void Update()
     {
         var pointer = Pointer.current;

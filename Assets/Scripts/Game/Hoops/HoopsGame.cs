@@ -12,6 +12,7 @@ public class HoopsGame : MonoBehaviour
     [SerializeField] TMP_Text timeLabel;
     [SerializeField] TMP_Text hitsLabel;
     [SerializeField] LevelResultPanel resultPanel;
+    [SerializeField] ReminderQuestion reminderQuestion;
     [SerializeField] GameObject pausePanel;
     [SerializeField] TMP_Text pauseLevelLabel;          // "Level 2" on the pause window
 
@@ -66,7 +67,7 @@ public class HoopsGame : MonoBehaviour
         if (hit)
         {
             hits++;
-            Services.Settings.Vibrate();   // a basket: buzz the phone (if vibration is on in Settings)
+            Services.Haptics.Play(Haptic.Hit);   // a basket. A miss plays nothing: it already feels bad
         }
         bool reachedTarget = hits >= Hoops.levels[level].targetHits;
         if (reachedTarget || shotsLeft == 0 || elapsed >= Hoops.levelSeconds) End();
@@ -80,6 +81,7 @@ public class HoopsGame : MonoBehaviour
         int secondsShown = Mathf.CeilToInt(Mathf.Max(0f, Hoops.levelSeconds - elapsed));   // what the clock shows
         int stars = Hoops.Stars(level, hits, secondsShown);
         Services.Analytics.LevelCompleted(level + 1, stars > 0, stars, hits, secondsShown, attempt);
+        if (stars > 0) Services.Haptics.Play(Haptic.Win);
         int newStars = HoopsProgress.Record(level, stars, Hoops.levels.Length);
         int reward = newStars * Services.Config.Economy.coinsPerStar;   // coins only for stars you didn't have yet
         if (reward > 0) Services.Save.SetInt("coins", Services.Save.GetInt("coins") + reward);
@@ -88,6 +90,7 @@ public class HoopsGame : MonoBehaviour
         Debug.Log($"Hoops: level {level + 1}, hits {hits}, stars {stars}");
         Show();                                 // update the HUD (the last basket) before the window covers it
         resultPanel.Show(level + 1, stars > 0, stars, reward);   // level is 0-based, players count from 1
+        if (stars > 0) reminderQuestion.AskIfNeeded();           // a good moment: the player just won
     }
 
     // The HUD Home button: leave the level before it ends.
@@ -97,12 +100,23 @@ public class HoopsGame : MonoBehaviour
     public void Pause()
     {
         if (over || paused) return;
+        Freeze();
+        Services.Analytics.LevelPaused(level + 1, SecondsLeft(), attempt);
+    }
+
+    // A call, Home or the notification shade: freeze now, so the player comes back to the
+    // pause window. No level_paused event: the player didn't choose to pause.
+    void OnApplicationFocus(bool hasFocus) { if (!hasFocus) Freeze(); }
+    void OnApplicationPause(bool appPaused) { if (appPaused) Freeze(); }
+
+    void Freeze()
+    {
+        if (over || paused) return;
         paused = true;
         Time.timeScale = 0f;                     // freezes the clock, the ball and the hoop
         ball.enabled = false;                    // no swipes behind the window
         pauseLevelLabel.text = $"Level {level + 1}";
         pausePanel.SetActive(true);
-        Services.Analytics.LevelPaused(level + 1, SecondsLeft(), attempt);
     }
 
     public void Resume()
