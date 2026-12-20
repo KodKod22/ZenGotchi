@@ -48,6 +48,19 @@ Screens reach the services only through `Services`; details and rules in `AGENTS
 - **Game Override** "Cake price test": `cake_price` 8 for 50% of players (default 12).
   `config_assigned` sends `assignment_id` and `cake_price`. Goal and guard metrics in `DECISIONS.md`.
 
+## When the phone interrupts (Milestone 8)
+- **Survives a kill:** `AppLifecycle` saves on focus lost and on pause. Proof video (the list of my
+  apps is blurred): [docs/survives-a-kill.mp4](docs/survives-a-kill.mp4)
+- **Pause on return:** a call, Home or the notification shade freezes the level and opens the pause
+  window. Level timers count game time.
+- **Study time:** the player types study times. Time with the app closed pays 5 coins an hour,
+  computed on return.
+- **Return reminder:** one local notification when the study time ends. Asked after our own
+  question, set on pause, cancelled on return.
+- **Haptics:** `VibrationEffect` through JNI (`AndroidHaptics`): button, basket, purchase, level win,
+  and a toggle in Settings.
+- **Permissions:** every permission and who added it, in `PERMISSIONS.md`.
+
 ## Data flow
 One save, from a win in Hoops to a new phone. Red: what happens offline.
 

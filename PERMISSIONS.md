@@ -13,5 +13,5 @@ Checked on 2026-12-20 in the packaged `AndroidManifest.xml` and in
 
 ## Not in the manifest, on purpose
 
-- `SCHEDULE_EXACT_ALARM`: a reminder can be a few minutes late, so exact alarms stay off.
+- `SCHEDULE_EXACT_ALARM`: a reminder can be late (Android gave it a window of up to an hour), so exact alarms stay off.
 - `RECEIVE_BOOT_COMPLETED`: "Reschedule on Device Restart" is off. The price: a reminder is lost if the phone restarts before it shows.
