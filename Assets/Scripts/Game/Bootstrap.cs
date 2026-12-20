@@ -21,6 +21,7 @@ public class Bootstrap : MonoBehaviour
         await Ugs.LoadConfigAsync(economy, hoops);
         Services.Config = new ScriptableObjectConfigService(economy, hoops);
         Services.Settings = new SettingsService(Services.Save);
+        Services.Study = new StudySchedule(Services.Save);
 #if UNITY_ANDROID && !UNITY_EDITOR
         Services.Haptics = new AndroidHaptics();
 #else
