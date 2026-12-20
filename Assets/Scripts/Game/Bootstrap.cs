@@ -21,13 +21,8 @@ public class Bootstrap : MonoBehaviour
         await Ugs.LoadConfigAsync(economy, hoops);
         Services.Config = new ScriptableObjectConfigService(economy, hoops);
         Services.Settings = new SettingsService(Services.Save);
+        gameObject.AddComponent<AppLifecycle>(); // saves when Android interrupts the game
         Debug.Log("Bootstrap: services ready");
         SceneManager.LoadScene("Home");      // 3. only now: the first screen
-    }
-
-    // Checkpoint: app goes to background (Android rarely calls Quit)
-    void OnApplicationPause(bool paused)
-    {
-        if (paused && Services.Save != null) _ = Services.Save.PushAsync();
     }
 }

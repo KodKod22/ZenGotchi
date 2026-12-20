@@ -43,6 +43,8 @@ public class CloudSaveService : ISaveService
         WriteLocal();                     // always, instantly, offline OK
     }
 
+    public void SaveNow() => WriteLocal();
+
     public async Task LoadAsync()
     {
         ReadLocal();

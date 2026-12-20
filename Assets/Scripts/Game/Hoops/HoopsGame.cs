@@ -97,12 +97,23 @@ public class HoopsGame : MonoBehaviour
     public void Pause()
     {
         if (over || paused) return;
+        Freeze();
+        Services.Analytics.LevelPaused(level + 1, SecondsLeft(), attempt);
+    }
+
+    // A call, Home or the notification shade: freeze now, so the player comes back to the
+    // pause window. No level_paused event: the player didn't choose to pause.
+    void OnApplicationFocus(bool hasFocus) { if (!hasFocus) Freeze(); }
+    void OnApplicationPause(bool appPaused) { if (appPaused) Freeze(); }
+
+    void Freeze()
+    {
+        if (over || paused) return;
         paused = true;
         Time.timeScale = 0f;                     // freezes the clock, the ball and the hoop
         ball.enabled = false;                    // no swipes behind the window
         pauseLevelLabel.text = $"Level {level + 1}";
         pausePanel.SetActive(true);
-        Services.Analytics.LevelPaused(level + 1, SecondsLeft(), attempt);
     }
 
     public void Resume()
