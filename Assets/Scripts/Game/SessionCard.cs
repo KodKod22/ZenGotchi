@@ -17,7 +17,7 @@ public class SessionCard : MonoBehaviour
 
     static string Text(DateTime now)
     {
-        if (!Services.Study.TryGetNext(now, out var s)) return "Set your study times";
+        if (!Services.Sessions.TryGetNext(now, out var s)) return "Set your study times";
         if (now >= s.start) return "Study time! Close the app";
         int minutes = (int)Math.Ceiling((s.start - now).TotalMinutes);
         int d = minutes / 1440, h = minutes / 60 % 24, m = minutes % 60;

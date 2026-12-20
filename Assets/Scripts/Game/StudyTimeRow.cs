@@ -12,6 +12,22 @@ public class StudyTimeRow : MonoBehaviour
     DayOfWeek day;
     int slot;
 
+    void Awake()
+    {
+        from.onValueChanged.AddListener(_ => AddColon(from));
+        to.onValueChanged.AddListener(_ => AddColon(to));
+    }
+
+    // 1630 becomes 16:30 while typing
+    static void AddColon(TMP_InputField field)
+    {
+        string digits = field.text.Replace(":", "");
+        string shown = digits.Length > 2 ? digits.Insert(2, ":") : digits;
+        if (shown == field.text) return;
+        field.SetTextWithoutNotify(shown);
+        field.caretPosition = shown.Length;
+    }
+
     public void Show(DayOfWeek newDay, int newSlot)
     {
         day = newDay;

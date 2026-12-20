@@ -8,7 +8,7 @@ public class StudyTimesPanel : MonoBehaviour
 {
     [SerializeField] Button dayTemplate;     // turned off in the scene, copied 7 times
     [SerializeField] StudyTimeRow[] rows;    // three rows: from, to, delete
-    [SerializeField] TMP_Text totalLabel;    // "12 hours a week"
+    [SerializeField] TMP_Text totalLabel;    // "Weekly total: 12 h"
     [SerializeField] Color onColor, offColor;
 
     readonly Button[] days = new Button[7];
@@ -71,7 +71,7 @@ public class StudyTimesPanel : MonoBehaviour
     void ShowTotal()
     {
         Count(out _, out int minutes);
-        totalLabel.text = $"{minutes / 60f:0.#} hours a week";
+        totalLabel.text = $"Weekly total: {minutes / 60f:0.#} h";
     }
 
     static void Count(out int studyDays, out int minutes)

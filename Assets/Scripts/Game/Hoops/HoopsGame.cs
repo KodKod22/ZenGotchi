@@ -12,6 +12,7 @@ public class HoopsGame : MonoBehaviour
     [SerializeField] TMP_Text timeLabel;
     [SerializeField] TMP_Text hitsLabel;
     [SerializeField] LevelResultPanel resultPanel;
+    [SerializeField] ReminderQuestion reminderQuestion;
     [SerializeField] GameObject pausePanel;
     [SerializeField] TMP_Text pauseLevelLabel;          // "Level 2" on the pause window
 
@@ -89,6 +90,7 @@ public class HoopsGame : MonoBehaviour
         Debug.Log($"Hoops: level {level + 1}, hits {hits}, stars {stars}");
         Show();                                 // update the HUD (the last basket) before the window covers it
         resultPanel.Show(level + 1, stars > 0, stars, reward);   // level is 0-based, players count from 1
+        if (stars > 0) reminderQuestion.AskIfNeeded();           // a good moment: the player just won
     }
 
     // The HUD Home button: leave the level before it ends.

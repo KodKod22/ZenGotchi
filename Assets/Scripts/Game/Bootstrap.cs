@@ -22,10 +22,13 @@ public class Bootstrap : MonoBehaviour
         Services.Config = new ScriptableObjectConfigService(economy, hoops);
         Services.Settings = new SettingsService(Services.Save);
         Services.Study = new StudySchedule(Services.Save);
+        Services.Sessions = new StudySessions(Services.Save, Services.Study, Services.Config);
 #if UNITY_ANDROID && !UNITY_EDITOR
         Services.Haptics = new AndroidHaptics();
+        Services.Notifications = new AndroidNotifications();
 #else
         Services.Haptics = new LogHaptics(); // the Editor has no Android Java
+        Services.Notifications = new LogNotifications();
 #endif
         gameObject.AddComponent<AppLifecycle>(); // saves when Android interrupts the game
         gameObject.AddComponent<ButtonHaptics>(); // a tick on every button

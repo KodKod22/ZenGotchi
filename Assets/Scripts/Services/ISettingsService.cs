@@ -5,4 +5,6 @@ public interface ISettingsService
     bool MusicOn { get; set; }
     bool SfxOn { get; set; }
     bool VibrationOn { get; set; }   // read by the haptics service
+    bool RemindersOn { get; set; }   // off until the player says yes
+    bool RemindersChosen { get; }    // the player turned reminders on or off at least once
 }
