@@ -61,6 +61,16 @@ Screens reach the services only through `Services`; details and rules in `AGENTS
   and a toggle in Settings.
 - **Permissions:** every permission and who added it, in `PERMISSIONS.md`.
 
+## Rewarded ad (Milestone 9)
+- **The deal:** after a won level, "Watch ad +10" pays 10 coins (`adReward` in `EconomyConfig`), once
+  per win. Video: [docs/rewarded-ad.mp4](docs/rewarded-ad.mp4)
+- **Safe by design:** the button is off until an ad is ready, and the coins come only from the SDK's
+  reward callback. When the ad closes, the next one loads.
+- **Behind an interface:** screens use `IAdsService`. `AdMobAdsService` runs on Android,
+  `DummyAdsService` in the Editor.
+- **Test ads only:** Google's sample IDs. Setup steps and the AI mistake are in `INTEGRATION.md`,
+  the new permissions in `PERMISSIONS.md`.
+
 ## Data flow
 One save, from a win in Hoops to a new phone. Red: what happens offline.
 
@@ -97,5 +107,6 @@ Every economy number lives in `Assets/Config/EconomyConfig.asset`, read through
 | `pitch.md` | One-page pitch of the game |
 | `DECISIONS.md` | Every real decision the team made, and why |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
+| `INTEGRATION.md` | How the ads SDK was installed, and what the AI got wrong |
 | `docs/architecture.png` | Architecture diagram: scenes, services, init order |
 | `CREDITS.md` | Sources and licenses of the art |

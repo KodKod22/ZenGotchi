@@ -28,6 +28,14 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-27 — The rewarded ad: after a won level, 10 coins
+
+Options: double the level's coins / a fixed 10 coins after every win / free coins in the shop
+Chose: a "Watch ad +10" button on the window after a won level, once per win
+Why: at the end of a level, so the ad doesn't hurt the study hours. A fixed amount, because the player can always earn coins and always has the option to watch an ad. Doubling pays only for new stars, so after all 9 stars there would be no ad
+AI: recommended the end of a level over the shop. First suggested doubling, then found the 9-star limit in the code and suggested the fixed amount. I chose both. Claude wrote the ads service and the button, and I tested the ad on my phone
+Who: Kody
+
 ## 2026-12-20 — When to ask for notifications, and the reminder rule
 
 Options (asking): on first launch / after a level win / only in Settings
