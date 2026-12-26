@@ -26,10 +26,13 @@ public class Bootstrap : MonoBehaviour
 #if UNITY_ANDROID && !UNITY_EDITOR
         Services.Haptics = new AndroidHaptics();
         Services.Notifications = new AndroidNotifications();
+        Services.Ads = gameObject.AddComponent<AdMobAdsService>();   // a MonoBehaviour: needs Update and Invoke
 #else
         Services.Haptics = new LogHaptics(); // the Editor has no Android Java
         Services.Notifications = new LogNotifications();
+        Services.Ads = gameObject.AddComponent<DummyAdsService>();
 #endif
+        Services.Ads.Initialize();           // once, early: the first ad loads in the background
         gameObject.AddComponent<AppLifecycle>(); // saves when Android interrupts the game
         gameObject.AddComponent<ButtonHaptics>(); // a tick on every button
         Debug.Log("Bootstrap: services ready");

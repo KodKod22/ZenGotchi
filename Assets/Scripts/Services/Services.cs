@@ -9,4 +9,5 @@ public static class Services
     public static IStudySchedule Study { get; set; }
     public static IStudySessions Sessions { get; set; }
     public static INotificationService Notifications { get; set; }
+    public static IAdsService Ads { get; set; }
 }

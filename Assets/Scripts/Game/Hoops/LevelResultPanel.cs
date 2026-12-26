@@ -13,6 +13,7 @@ public class LevelResultPanel : MonoBehaviour
     [SerializeField] TMP_Text coinsLabel;
     [SerializeField] GameObject nextButton;    // shown when the level was won
     [SerializeField] GameObject retryButton;   // shown when it was lost
+    [SerializeField] AdRewardButton adButton;  // shown when the level was won
 
     public void Show(int levelNumber, bool won, int starCount, int coins)
     {
@@ -22,6 +23,7 @@ public class LevelResultPanel : MonoBehaviour
         coinsLabel.text = "+" + coins;
         nextButton.SetActive(won);
         retryButton.SetActive(!won);
+        adButton.Offer(won, coins);
         gameObject.SetActive(true);
     }
 }
